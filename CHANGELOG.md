@@ -9,8 +9,9 @@ Only fork-specific changes are listed here — upstream history is available via
 - The GitHub repository `Fooocus2026` is now `crispz-sdxl`: same repository, same history,
   stars, forks, issues and releases. The old address redirects. The reasons are in the readme.
 - Clone commands, the Colab notebook and the Hugging Face readme link use the new address.
-- No code change: the protocol identifier `fooocus2026` and the documented Docker image
-  `ghcr.io/mikecastrodemaria/fooocus2026` keep their names.
+- The Docker image is published under both names, `ghcr.io/mikecastrodemaria/crispz-sdxl`
+  and `ghcr.io/mikecastrodemaria/fooocus2026`: existing installs keep getting updates.
+- No application code change: the protocol identifier stays `fooocus2026`.
 
 ## [custom-40] — 2026-10-13 — Batch input lives in the Upscale tab, the list replaces the drop zone
 
