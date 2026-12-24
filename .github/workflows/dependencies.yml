@@ -1,0 +1,47 @@
+name: Dependencies
+
+# Checks that pip can still find a set of versions matching the pinned files.
+# Nothing is installed: uv only reads the package metadata. It catches version
+# bumps that flake8 cannot see, such as rembg 2.0.82 (#31), which broke every
+# new install. It does not prove that the app runs with these versions.
+#
+# No paths filter on purpose: a required check that is skipped blocks the PR.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+      - name: Install uv
+        run: python -m pip install --upgrade pip uv
+      - name: Resolve the pinned versions
+        run: |
+          failed=0
+          check() {
+            name=$1; python=$2; platform=$3; shift 3
+            if uv pip compile --quiet --python-version "$python" --python-platform "$platform" "$@" -o /dev/null; then
+              echo "OK: $name"
+            else
+              echo "::error::The pinned versions cannot be installed together: $name"
+              failed=1
+            fi
+          }
+          check "Python 3.10, Linux" 3.10 linux requirements_versions.txt
+          check "Python 3.11, Linux (Colab)" 3.11 linux requirements_versions.txt
+          check "Python 3.10, Windows" 3.10 windows requirements_versions.txt
+          check "Python 3.11, Windows" 3.11 windows requirements_versions.txt
+          check "Python 3.10, Docker image" 3.10 linux requirements_versions.txt requirements_docker.txt
+          exit "$failed"
