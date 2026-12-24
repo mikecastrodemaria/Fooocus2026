@@ -2,7 +2,7 @@
 <img src="https://github.com/lllyasviel/Fooocus/assets/19834515/483fb86d-c9a2-4c20-997c-46dafc124f25">
 </div>
 
-# Fooocus 2026 — Custom Fork
+# crispz-sdxl (formerly Fooocus2026)
 
 > Version **`2026.7.0`** · A personal fork of **[lllyasviel/Fooocus](https://github.com/lllyasviel/Fooocus) v2.5.5** with a series of quality-of-life features: a **Save Preset** button, **CivitAI Model Settings** integration (checkpoint triggers, consensus settings, save-as-preset), **LoRA trigger words** from local metadata + CivitAI, **Embeddings panel** with bulk-insert, **Wildcards editor**, **Vary-with-aspect-ratio** override, **Custom Resolution** (any ratio + size, snapped to /64), an **🖼️ Asset Browser** (PhotoSwipe-based standalone gallery for outputs + LoRAs/Checkpoints/Embeddings previews — opt-in, zero impact when disabled), **architecture filtering** (auto-hides Flux/SD3/LLMs from dropdowns — SD/SDXL only), a real **Restart UI** button, and an **🧩 Extra Plugins** tab that runs external upscalers (e.g. **crispz**) installed straight from a GitHub URL, and a **⌨️ Tag Autocomplete** for prompts (Danbooru/e621 tags + your own LoRA triggers, embeddings and wildcards — zero impact when disabled), a **📋 Job Queue** (stack generations with different prompts/settings and run them back-to-back — Generate stays clickable mid-generation, jobs added on the fly start on their own), and an **📊 X/Y/Z Grid** that turns the queue into annotated comparison sheets.
 
@@ -13,6 +13,23 @@
 **Original project:** [github.com/lllyasviel/Fooocus](https://github.com/lllyasviel/Fooocus) · **Original Windows package (v2.5.0):** [Fooocus_win64_2-5-0.7z](https://github.com/lllyasviel/Fooocus/releases/download/v2.5.0/Fooocus_win64_2-5-0.7z)
 
 > 💡 **For the complete upstream documentation** (installation, models, troubleshooting, CLI flags, etc.), scroll down to the [**Original Fooocus README**](#-original-fooocus-readme) section further down this page. This top section only documents what's different in this fork.
+
+---
+
+## Why "crispz-sdxl"? (formerly Fooocus2026)
+
+**crispz-sdxl is Fooocus2026 under a new name.** It is the same repository, with the same history, stars, forks, issues and releases.
+
+- **Why the change:** the project started as a personal fork of Fooocus 2.5.5 and is becoming the SDXL member of the [crispz](https://github.com/mikecastrodemaria/crispz) family, next to crispz-klein, crispz-flux3 and crispz-qwen-edit. The new name says both things: **crispz** for the family and its shared CLI protocol, **SDXL** for the engine.
+- **Why a rename and not a new repository:** Fooocus2026 has a community and a history, and both stay here. Old GitHub links and existing clones are redirected to the new address.
+- **What stays the same:** the Fooocus interface and engine, the GPL-3.0 license, and the credit to [lllyasviel/Fooocus](https://github.com/lllyasviel/Fooocus), which this project is still a fork of.
+- **Where you will still see the old name:** `fooocus2026` remains the engine identifier in the CLI protocol, and the name appears in some scripts, in the published Docker image and in older documentation.
+
+**Already have a clone?** It keeps working. To point it at the new address (if this repository is your `origin`):
+
+```bash
+git remote set-url origin https://github.com/mikecastrodemaria/crispz-sdxl.git
+```
 
 ---
 
@@ -522,9 +539,9 @@ czp.bat inpaint --spec fix.json
 
 ### Option A — I already have Fooocus installed
 ```bash
-git clone https://github.com/mikecastrodemaria/Fooocus2026.git
+git clone https://github.com/mikecastrodemaria/crispz-sdxl.git
 # or, inside an existing clone:
-git remote add fork2026 https://github.com/mikecastrodemaria/Fooocus2026.git
+git remote add fork2026 https://github.com/mikecastrodemaria/crispz-sdxl.git
 git fetch fork2026 && git checkout -b fork2026-main fork2026/main
 ```
 
@@ -534,7 +551,7 @@ git fetch fork2026 && git checkout -b fork2026-main fork2026/main
 3. Inside the extracted `Fooocus/` subfolder, replace its contents with a clone of this fork:
    ```bash
    cd Fooocus_win64_2-5-0/Fooocus
-   git init && git remote add origin https://github.com/mikecastrodemaria/Fooocus2026.git
+   git init && git remote add origin https://github.com/mikecastrodemaria/crispz-sdxl.git
    git fetch origin && git reset --hard origin/main
    ```
 4. Run `run.bat` from the install root as usual.
@@ -813,9 +830,9 @@ See also the common problems and troubleshoots [here](troubleshoot.md).
 
 | Colab | Info
 | --- | --- |
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mikecastrodemaria/Fooocus2026/blob/main/fooocus_colab.ipynb) | Fooocus2026 (this fork)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/mikecastrodemaria/crispz-sdxl/blob/main/fooocus_colab.ipynb) | crispz-sdxl (this fork)
 
-The notebook clones **this fork** (`mikecastrodemaria/Fooocus2026`) into `/content/Fooocus2026`, creates a **Python 3.11 venv** with [uv](https://github.com/astral-sh/uv) in `/content/venv` and starts it with `!/content/venv/bin/python entry_with_update.py --share --always-high-vram`. Add `--preset anime`, `--preset realistic`, `--preset lightning`, `--preset lcm`, `--preset pony_v6`, `--preset playground_v2.5` or `--preset sai` to the last line to start on one of the presets shipped in `presets/`.
+The notebook clones **this fork** (`mikecastrodemaria/crispz-sdxl`) into `/content/crispz-sdxl`, creates a **Python 3.11 venv** with [uv](https://github.com/astral-sh/uv) in `/content/venv` and starts it with `!/content/venv/bin/python entry_with_update.py --share --always-high-vram`. Add `--preset anime`, `--preset realistic`, `--preset lightning`, `--preset lcm`, `--preset pony_v6`, `--preset playground_v2.5` or `--preset sai` to the last line to start on one of the presets shipped in `presets/`.
 
 Three differences with the upstream notebook: the venv, because Colab runs Python 3.13 and the pinned stack (torch 2.1.0, gradio 3.41.2, onnxruntime 1.18.1, safetensors 0.4.3...) has no wheels for it (pip tries to compile scipy and friends from source, then fails on `onnxruntime==1.18.1`, and the start dies later on `No module named 'supervision'`); `pygit2` is not installed (the fork's safe update at boot, feature 17, replaced it, and it does not build on Colab's Python 3.13 anyway), and `FOOOCUS_AUTO_UPDATE=1` is set so the boot update check applies a *safe* fast-forward without asking (a Colab console is not interactive; without the variable the check only reports and starts as is). The Ollama features (Layout/Omost, Describe, Improve) and the Extra plugins need a machine of your own; on Colab they simply say so when clicked.
 

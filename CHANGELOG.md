@@ -1,7 +1,17 @@
-# Changelog — Fooocus2025 (mikecastrodemaria fork)
+# Changelog — crispz-sdxl, formerly Fooocus2026 (mikecastrodemaria fork)
 
 This fork is based on [lllyasviel/Fooocus](https://github.com/lllyasviel/Fooocus) **v2.5.5**.
 Only fork-specific changes are listed here — upstream history is available via `git log`.
+
+## Renamed to crispz-sdxl — 2026-12-24
+
+### Changed
+- The GitHub repository `Fooocus2026` is now `crispz-sdxl`: same repository, same history,
+  stars, forks, issues and releases. The old address redirects. The reasons are in the readme.
+- Clone commands, the Colab notebook and the Hugging Face readme link use the new address.
+- The Docker image is published under both names, `ghcr.io/mikecastrodemaria/crispz-sdxl`
+  and `ghcr.io/mikecastrodemaria/fooocus2026`: existing installs keep getting updates.
+- No application code change: the protocol identifier stays `fooocus2026`.
 
 ## [custom-40] — 2026-10-13 — Batch input lives in the Upscale tab, the list replaces the drop zone
 

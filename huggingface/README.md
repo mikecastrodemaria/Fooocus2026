@@ -13,7 +13,7 @@ short_description: Fooocus2026 (mikecastrodemaria fork of Fooocus), SDXL image g
 # Fooocus2026 on Hugging Face Spaces
 
 This Space runs the Docker image built by the GitHub CI of
-[mikecastrodemaria/Fooocus2026](https://github.com/mikecastrodemaria/Fooocus2026)
+[mikecastrodemaria/crispz-sdxl](https://github.com/mikecastrodemaria/crispz-sdxl)
 (`ghcr.io/mikecastrodemaria/fooocus2026`). Nothing is built here: the Space only pulls
 the image and starts it on port 7860.
 
