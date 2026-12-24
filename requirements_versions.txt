@@ -31,6 +31,11 @@ timm==1.0.7
 numpy==1.26.4
 tokenizers==0.21.0
 packaging==24.1
-rembg==2.0.82
+# DO NOT BUMP rembg on its own. 2.0.82 needs Python >= 3.11 (the Docker image
+# runs 3.10) and tqdm >= 4.67.1 (pinned to 4.66.4 above), so pip cannot install
+# this file. GHSA-qr6x-7v33-6qmg (fixed in 2.0.82) goes through the rembg HTTP
+# server and its sam_model option: this app never starts that server nor passes
+# that option (see extras/inpaint_mask.py).
+rembg==2.0.57
 groundingdino-py==0.4.0
 segment_anything==1.0

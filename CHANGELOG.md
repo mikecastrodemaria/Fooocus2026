@@ -3,6 +3,13 @@
 This fork is based on [lllyasviel/Fooocus](https://github.com/lllyasviel/Fooocus) **v2.5.5**.
 Only fork-specific changes are listed here — upstream history is available via `git log`.
 
+## Fixed: new installs and the Docker build — 2026-12-24
+
+### Fixed
+- `rembg` goes back from 2.0.82 to 2.0.57. Since 2026-11-07, 2.0.82 made
+  `requirements_versions.txt` impossible to install: it needs Python 3.11 or later and a
+  newer `tqdm` than the one pinned. New installs and the Docker build failed.
+
 ## Renamed to crispz-sdxl — 2026-12-24
 
 ### Changed
