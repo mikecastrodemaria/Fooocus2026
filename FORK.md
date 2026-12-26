@@ -1,6 +1,6 @@
 # crispz-sdxl: the crispz family on the Fooocus2026 SDXL engine
 
-Status: lot 3 done (family UI and app.py), branch `wip/crispz-sdxl`, version 0.1.0 unreleased.
+Status: lot 4 done (install, update, boot check), branch `wip/crispz-sdxl`, version 0.1.0 unreleased.
 Decisions taken by Mike on 2026-10-31: the Fooocus UI stays, `cli_caps` answers as `crispz-sdxl`.
 
 ## What it is
@@ -58,7 +58,7 @@ layer sits beside `webui.py`, at the repo root like the other family apps:
 | `cz_ui.py` | family tabs: Text to Image / Edit or Image Prompt / Image to Image, refine, upscale / Inpaint, Outpaint / Faces, Settings; shared Model and Advanced column | 3 (done) |
 | `cz_backend.py` | RemoteBackend (the running Fooocus app) or LocalBackend (this process), `choose()` | 3 (done) |
 | `app.py`, `run_crispz.bat/.sh` | boots the crispz UI on `crispz.ui_port`; binds the endpoints when standalone | 3 (done) |
-| `install.*`, `run.*`, `update.*`, `boot_check.bat` | family scripts over `launch.py` | 4 |
+| `install.*`, `update.*`, `boot_check.*`, `requirements_crispz.txt` | family scripts: venv or python_embeded, torch, requirements, insightface, doctor; `run.*` stay Fooocus, `run_crispz.*` the crispz UI | 4 (done) |
 | `tools/smoke_test.py`, `tests/` | CPU tests with the fake engine | 1, 5 |
 
 Why reuse custom-26 instead of a new mapping: the ctrl order of `AsyncTask` is fragile and
@@ -85,7 +85,7 @@ engine of lot 1 decodes that same snapshot by name, so the tests exercise the re
 | Civitai search, download, settings, triggers | Fooocus UI (Models tab); crispz UI reads the lists | 5 if wanted (open question 2) |
 | Ollama describe / improve | prompt helpers of the tabs | 5 if wanted |
 | Job Queue, X/Y/Z grid, batch input, Asset Browser, wildcards, tag autocomplete, presets, Omost | stay in the Fooocus UI | out of scope for 0.1.0 (open question 2) |
-| RTX 5090 boot checks, Dockerfile | `install.*`, `run.*`, `boot_check.bat` | 4 |
+| RTX 5090 boot checks, Dockerfile | `install.*`, `update.*`, `boot_check.*`; Dockerfile exposes 7866 | 4 (done) |
 
 ## Lots
 
@@ -105,8 +105,10 @@ engine of lot 1 decodes that same snapshot by name, so the tests exercise the re
    pipeline and `caps.options`. The Fooocus UI is kept as is; the crispz UI is a second app
    that drives it (one GPU, one queue) or runs standalone. Still to run by Mike:
    `run_crispz.bat --fake` (layout under the real Gradio 3.41), then `run.bat` + `run_crispz.bat`.
-4. Install scripts and config: `install.bat/.sh`, `run.bat/.sh`, `update.bat/.sh`,
-   `boot_check.bat`, `config-sample.txt` completed, Dockerfile check.
+4. Install scripts and config (done 2026-12-26): `install.*`, `update.*`, `boot_check.*`,
+   `requirements_crispz.txt`, Dockerfile (insightface best effort, port 7866 exposed).
+   Windows scripts written blind (no cmd.exe on the CPU machine): Mike runs `install.bat`
+   then `boot_check.bat` once.
 5. Tests, `tools/smoke_test.py`, README, CHANGELOG, Pinokio launcher repo.
 
 Each lot stops for validation.
@@ -145,6 +147,7 @@ keeps `path_outputs`, the crispz layer copies into `out/`, `crispz.keep_fooocus_
 | CPU tests, lot 2 bis | 58 tests in 1.8 s (czp local route, SDXL filter, doctor) | `tests/test_protocol.py`, `tests/test_cz_models.py`, `tests/test_cz_doctor.py` |
 | CPU tests, lot 3 | 75 crispz tests in 2 s (backends, UI specs and callbacks, layout with a fake gr, extras, outpaint) | `tests/test_cz_backend.py`, `tests/test_cz_ui.py` |
 | Gradio 3.41.2 on Python 3.13 | does not install (markupsafe wheel), so the real layout is untested here | lot 3 validation by Mike |
+| Lot 4 scripts | bash -n green on the 5 .sh; .bat files unrun (no cmd.exe here) | `tests/test_cz_scripts.py` |
 | Mike's library, czp local route, empty arch cache | 154 checkpoints and about 2500 LoRAs listed, SD 1.5, SVD, Flux, Qwen, Z-Image, Wan, Krea included | motivated `cz_models.py` |
 | Real engine, 5090 | not measured yet (no GPU in the cloud session) | lot 2 validation by Mike |
 | Fake render | 256x320 placeholder, under 50 ms | `cz_pipeline.FakeWorker.render` |

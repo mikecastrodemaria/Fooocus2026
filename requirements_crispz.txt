@@ -1,0 +1,6 @@
+# crispz-sdxl layer on top of requirements_versions.txt (Fooocus2026).
+# insightface: the faces op (cz_face.py, buffalo_l: SCRFD + ArcFace). It needs
+# onnxruntime, already pinned by Fooocus (1.18.1), and builds a small Cython
+# extension on install: on Windows the embedded Python has no compiler, so the
+# wheel from PyPI is what install.bat relies on (0.7.3 ships them for 3.10/3.11).
+insightface==0.7.3

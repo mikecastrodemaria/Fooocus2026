@@ -3,6 +3,27 @@
 This fork is based on [lllyasviel/Fooocus](https://github.com/lllyasviel/Fooocus) **v2.5.5**.
 Only fork-specific changes are listed here — upstream history is available via `git log`.
 
+## [crispz-sdxl 0.1.0] (unreleased): lot 4, install, update and boot check scripts
+
+### Added
+- `install.bat` / `install.sh`: Python (python_embeded, or a `.venv` with 3.10 / 3.11),
+  torch (`TORCH_COMMAND` overrides the cu121 default, e.g. cu128 for an RTX 5090), the
+  Fooocus requirements, `requirements_crispz.txt` (insightface 0.7.3 for the faces op, a
+  warning and faces off when it fails), `config.txt` from `config-sample.txt`, then
+  `czp doctor`. Idempotent.
+- `update.bat` / `update.sh`: `update_check.py --guard` (custom-19, never over a modified
+  file), `git pull --ff-only`, the requirements, the doctor. torch is left alone.
+- `boot_check.bat` / `boot_check.sh`: the family boot check. GPU line, `czp doctor`, then
+  the choice: Fooocus UI, crispz UI alone, both (Fooocus first, the crispz UI drives it once
+  its endpoints answer), or open the crispz UI on an instance already up.
+  `boot_check_rtx5090.*` stay the Fooocus tuning scripts.
+- `Dockerfile`: `requirements_crispz.txt` installed (best effort, announced), `EXPOSE 7865 7866`.
+- `tests/test_cz_scripts.py`: shell syntax, entry points, ASCII `.bat`, pins, Dockerfile.
+
+### Notes
+- Not run here: the Windows scripts (no cmd.exe) and a full install (no GPU). The first real
+  pass is on Mike's machine: `install.bat`, then `boot_check.bat`.
+
 ## [crispz-sdxl 0.1.0] (unreleased): lot 3, the family UI and app.py
 
 The Fooocus UI stays what `run.bat` starts; the crispz UI is a second app, `app.py`
