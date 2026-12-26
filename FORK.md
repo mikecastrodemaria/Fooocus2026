@@ -1,6 +1,6 @@
 # crispz-sdxl: the crispz family on the Fooocus2026 SDXL engine
 
-Status: lot 2 done (engine wrapper and protocol), branch `wip/crispz-sdxl`, version 0.1.0 unreleased.
+Status: lot 3 done (family UI and app.py), branch `wip/crispz-sdxl`, version 0.1.0 unreleased.
 Decisions taken by Mike on 2026-10-31: the Fooocus UI stays, `cli_caps` answers as `crispz-sdxl`.
 
 ## What it is
@@ -55,8 +55,9 @@ layer sits beside `webui.py`, at the repo root like the other family apps:
 | `cz_models.py` | SDXL-only model and LoRA lists for caps (headers read, cached) | 2 |
 | `cz_doctor.py` | `czp doctor`: readable diagnosis of the app folder and the instance | 2 |
 | `cz_face.py` | insightface detection and embeddings (`detect_faces`, `detect_faces_full`, `similarity`), fake detector on CPU | 2 |
-| `cz_ui.py` | family tabs: Text to Image / Edit or Image Prompt / Image to Image, refine, upscale / Inpaint, Outpaint / Faces | 3 |
-| `app.py` | boots the crispz UI (and the Fooocus one if kept) and binds the endpoints | 3 |
+| `cz_ui.py` | family tabs: Text to Image / Edit or Image Prompt / Image to Image, refine, upscale / Inpaint, Outpaint / Faces, Settings; shared Model and Advanced column | 3 (done) |
+| `cz_backend.py` | RemoteBackend (the running Fooocus app) or LocalBackend (this process), `choose()` | 3 (done) |
+| `app.py`, `run_crispz.bat/.sh` | boots the crispz UI on `crispz.ui_port`; binds the endpoints when standalone | 3 (done) |
 | `install.*`, `run.*`, `update.*`, `boot_check.bat` | family scripts over `launch.py` | 4 |
 | `tools/smoke_test.py`, `tests/` | CPU tests with the fake engine | 1, 5 |
 
@@ -71,18 +72,18 @@ engine of lot 1 decodes that same snapshot by name, so the tests exercise the re
 | Text to image SDXL (base + refiner, performance presets, Fooocus V2 expansion, styles) | Text to Image tab; op `gen` | 1 (op), 3 (tab) |
 | Image Prompt, IP-Adapter, 4 slots | `refs` of `gen`; Edit or Image Prompt tab | 1 (op), 3 (tab) |
 | FaceSwap (IP-Adapter face, global face, exact swap) | Faces tab; op `faces` (detection and embeddings), face ref of `gen` | 2 (op, done), 3 (tab) |
-| PyraCanny, CPDS | Edit or Image Prompt tab, advanced | 3; no protocol field in v1 |
+| PyraCanny, CPDS | not in the crispz tabs (Fooocus UI) | deferred, no protocol field in v1 |
 | Vary subtle / strong | Image to Image tab; op `upscale` factor 1 | 1 (op), 3 (tab) |
 | Upscale 1.5x / 2x / fast, upscaler models, face restoration (custom-10) | Image to Image, refine, upscale tab; op `upscale` | 1 (op), 3 (tab) |
 | Inpaint | Inpaint, Outpaint tab; op `inpaint` | 1 (op), 3 (tab) |
-| Outpaint | Inpaint, Outpaint tab | 3; no protocol field in v1 |
+| Outpaint | Inpaint, Outpaint tab; extra field `outpaint` of op `inpaint` | 3 (done) |
 | Enhance (face, hand detail with SAM) | `detail_faces`, `detail_hands` of `gen` | 1 |
 | Instruction edit | op `edit`: Vary (Strong) with `denoise`, or inpaint of the mask | 2 (done) |
 | LoRAs (5 slots, prompt tags, trigger words) | `loras` of the spec, LoRA panel | 1 (op), 3 (tab) |
 | Checkpoint and LoRA lists, architecture filter | `caps.models`, `caps.loras` | 1 |
 | Metadata (fooocus / a1111 schemes), AI provenance (custom-23) | `crispz` chunk + sidecar, A1111 chunk kept | 2 (done) |
-| Civitai search, download, settings, triggers | Models panel of the crispz UI | 3 or 5 (open question 2) |
-| Ollama describe / improve | prompt helpers of the tabs | 3 |
+| Civitai search, download, settings, triggers | Fooocus UI (Models tab); crispz UI reads the lists | 5 if wanted (open question 2) |
+| Ollama describe / improve | prompt helpers of the tabs | 5 if wanted |
 | Job Queue, X/Y/Z grid, batch input, Asset Browser, wildcards, tag autocomplete, presets, Omost | stay in the Fooocus UI | out of scope for 0.1.0 (open question 2) |
 | RTX 5090 boot checks, Dockerfile | `install.*`, `run.*`, `boot_check.bat` | 4 |
 
@@ -99,7 +100,11 @@ engine of lot 1 decodes that same snapshot by name, so the tests exercise the re
    crispz-sdxl answer. Same identity on the czp local route, `czp edit`, `czp faces`,
    `czp doctor`, SDXL-only caps lists. Still to run by Mike on the 5090: `czp.bat doctor`
    until it says "All good", then `czp.bat gen`, `edit`, `faces`.
-3. UI: `cz_ui.py` with the family tabs, `app.py`, Fooocus UI kept or replaced.
+3. UI (done 2026-12-26): `cz_ui.py`, `cz_backend.py`, `app.py`, `run_crispz.*`, the extras
+   (styles, refiner, performance, guidance, sharpness, sampler, scheduler, outpaint) in the
+   pipeline and `caps.options`. The Fooocus UI is kept as is; the crispz UI is a second app
+   that drives it (one GPU, one queue) or runs standalone. Still to run by Mike:
+   `run_crispz.bat --fake` (layout under the real Gradio 3.41), then `run.bat` + `run_crispz.bat`.
 4. Install scripts and config: `install.bat/.sh`, `run.bat/.sh`, `update.bat/.sh`,
    `boot_check.bat`, `config-sample.txt` completed, Dockerfile check.
 5. Tests, `tools/smoke_test.py`, README, CHANGELOG, Pinokio launcher repo.
@@ -118,9 +123,8 @@ keeps `path_outputs`, the crispz layer copies into `out/`, `crispz.keep_fooocus_
 2. Out of scope for 0.1.0 in the crispz tabs: Job Queue, X/Y/Z, batch input, Asset Browser,
    wildcards, tag autocomplete, presets, Omost (proposal: out, they stay in the Fooocus UI).
    Civitai: in the crispz Models panel (lot 3) or later (lot 5)?
-3. Refiner and styles: the protocol v1 has no field for them. Proposal: config defaults apply
-   to the ops, the tabs expose them in an Advanced accordion; `styles` and `refiner` as
-   tolerated extra spec fields later if crispz-dataset-studio needs them.
+3. Refiner and styles: the protocol v1 has no field for them. Done in lot 3 as extra spec
+   fields (`caps.extras`), exposed in the Advanced accordion, defaults from the Fooocus config.
 4. Port: 7865 (Fooocus, what `czp` and comics2crispz already use) or the family port of the
    other studios?
 5. Default output folder: `out/YYYY-MM-DD/` (family) or `../outputs/` (`path_outputs`,
@@ -139,6 +143,8 @@ keeps `path_outputs`, the crispz layer copies into `out/`, `crispz.keep_fooocus_
 | CPU tests, lot 1 | 32 tests (14 crispz + 18 custom-26) in 0.8 s, Python 3.13, no torch | `tests/test_cz_protocol.py`, `tests/test_protocol.py` |
 | CPU tests, lot 2 | 49 tests in 1.5 s (edit, faces, remote route, binding, import of a Fooocus file) | `tests/test_cz_protocol.py`, `tests/test_cz_face.py`, `tests/test_protocol.py` |
 | CPU tests, lot 2 bis | 58 tests in 1.8 s (czp local route, SDXL filter, doctor) | `tests/test_protocol.py`, `tests/test_cz_models.py`, `tests/test_cz_doctor.py` |
+| CPU tests, lot 3 | 75 crispz tests in 2 s (backends, UI specs and callbacks, layout with a fake gr, extras, outpaint) | `tests/test_cz_backend.py`, `tests/test_cz_ui.py` |
+| Gradio 3.41.2 on Python 3.13 | does not install (markupsafe wheel), so the real layout is untested here | lot 3 validation by Mike |
 | Mike's library, czp local route, empty arch cache | 154 checkpoints and about 2500 LoRAs listed, SD 1.5, SVD, Flux, Qwen, Z-Image, Wan, Krea included | motivated `cz_models.py` |
 | Real engine, 5090 | not measured yet (no GPU in the cloud session) | lot 2 validation by Mike |
 | Fake render | 256x320 placeholder, under 50 ms | `cz_pipeline.FakeWorker.render` |

@@ -31,6 +31,8 @@ DEFAULTS = {
     'out_dir': 'out',
     'tag': 'sdxl',
     'port': 7865,
+    # The family UI (app.py) listens here; 7865 stays the Fooocus app it drives.
+    'ui_port': 7866,
     'fake_engine': False,
     'keep_fooocus_ui': True,
     # The hidden endpoints of the running app keep the checkpoint the user
@@ -80,11 +82,12 @@ def load_config(path=None):
     cfg['fake_engine'] = bool(cfg['fake_engine'])
     for key in ('keep_fooocus_ui', 'allow_model_switch', 'keep_fooocus_outputs'):
         cfg[key] = bool(cfg[key])
-    try:
-        cfg['port'] = int(cfg['port'])
-    except (TypeError, ValueError):
-        log(f'config.txt "{CONFIG_KEY}.port" is not an integer: {DEFAULTS["port"]} applies')
-        cfg['port'] = DEFAULTS['port']
+    for key in ('port', 'ui_port'):
+        try:
+            cfg[key] = int(cfg[key])
+        except (TypeError, ValueError):
+            log(f'config.txt "{CONFIG_KEY}.{key}" is not an integer: {DEFAULTS[key]} applies')
+            cfg[key] = DEFAULTS[key]
     return cfg
 
 

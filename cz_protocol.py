@@ -76,6 +76,28 @@ def max_refs():
         return fp.MAX_REFS
 
 
+def options():
+    """The Fooocus choice lists a UI or a client needs for the extras (lot 3):
+    styles, performances, samplers, schedulers, aspect ratios, outpaint directions."""
+    try:
+        import modules.config as cfg
+        import modules.flags as flags
+        import modules.sdxl_styles as sdxl_styles
+        return {'styles': list(sdxl_styles.legal_style_names), 'performances': flags.Performance.values(),
+                'samplers': list(flags.sampler_list), 'schedulers': list(flags.scheduler_list),
+                'aspect_ratios': [str(x).replace('*', 'x') for x in cfg.available_aspect_ratios],
+                'outpaint': list(cz_pipeline.OUTPAINT_DIRECTIONS),
+                'defaults': {'styles': list(cfg.default_styles), 'performance': cfg.default_performance,
+                             'guidance': cfg.default_cfg_scale, 'sharpness': cfg.default_sample_sharpness,
+                             'sampler': cfg.default_sampler, 'scheduler': cfg.default_scheduler,
+                             'refiner': cfg.default_refiner_model_name, 'refiner_switch': cfg.default_refiner_switch,
+                             'aspect_ratio': str(cfg.default_aspect_ratio).replace('*', 'x'),
+                             'negative': cfg.default_prompt_negative}}
+    except Exception as e:  # caps must still answer
+        cz_core.log(f'options unavailable ({e})')
+        return {}
+
+
 def caps_dict(models=None, loras=None):
     """The cli_caps answer. supports.* is computed from cz_pipeline.IMPLEMENTED_OPS,
     so a client never reads a capability this lot does not run; planned ops are
@@ -115,6 +137,8 @@ def caps_dict(models=None, loras=None):
             'detail_faces': 'gen' in ops, 'detail_hands': 'gen' in ops,
         },
         'models': list(models), 'loras': list(loras), 'hidden': hidden,
+        'options': options(),
+        'extras': list(cz_pipeline.EXTRA_FIELDS),
         'model_loaded': cz_pipeline.model_loaded(),
         'out_dir': cz_pipeline.outputs_root(),
     }

@@ -3,6 +3,39 @@
 This fork is based on [lllyasviel/Fooocus](https://github.com/lllyasviel/Fooocus) **v2.5.5**.
 Only fork-specific changes are listed here — upstream history is available via `git log`.
 
+## [crispz-sdxl 0.1.0] (unreleased): lot 3, the family UI and app.py
+
+The Fooocus UI stays what `run.bat` starts; the crispz UI is a second app, `app.py`
+(`run_crispz.bat` / `run_crispz.sh`), on `crispz.ui_port` (7866).
+
+### Added
+- `cz_ui.py`: the family tabs Text to Image / Edit or Image Prompt / Image to Image, refine,
+  upscale / Inpaint, Outpaint / Faces, plus Settings; a shared right column with the
+  checkpoint (SDXL list from caps), five LoRA slots and the Fooocus advanced knobs (styles,
+  performance, guidance, sharpness, sampler, scheduler, refiner, refiner switch). Every
+  callback is a plain function over values; the layout goes through the `gr` module it is
+  given, so the whole UI is tested on CPU with a recording fake (Gradio 3.41.2 does not
+  install on Python 3.13). Batches: a fixed seed gives seed, seed+1, ...; -1 gives random.
+- `cz_backend.py`: `RemoteBackend` (the running Fooocus app through its hidden endpoints,
+  one GPU one queue) and `LocalBackend` (cz_pipeline in this process, engine loaded on
+  first use, or the fake engine). `choose()` probes the instance and falls back to the
+  local engine, saying so on the console.
+- `app.py`: `--remote URL`, `--local`, `--fake`, `--port`, `--listen`, `--share`,
+  `--no-browser`; Fooocus flags pass through to `args_manager`. Standalone, it also binds
+  the four protocol endpoints (crispz-dataset-studio and czp can target it).
+- Pipeline extras (`cz_pipeline.EXTRA_FIELDS`): `styles`, `refiner`, `refiner_switch`,
+  `performance`, `guidance`, `sharpness`, `sampler`, `scheduler`, `outpaint`, validated
+  against the Fooocus lists (unknown value = code 2) and mapped onto the snapshot by name.
+  `inpaint` with `outpaint` and no mask is the Fooocus outpaint; `caps.options` lists the
+  choices and the defaults, `caps.extras` the field names.
+- `crispz.ui_port` in `config-sample.txt`; `tests/test_cz_backend.py`, `tests/test_cz_ui.py`
+  (specs, batches, extras, outpaint, faces, layout and wiring); 75 crispz tests on CPU.
+
+### Notes
+- Not run here: Gradio 3.41.2 itself (no wheel for the CPU test machine). The first real
+  build is on Mike's machine: `run_crispz.bat --fake` builds the UI with placeholder
+  images and no GPU; `run_crispz.bat` with `run.bat` already up drives the warm instance.
+
 ## [crispz-sdxl 0.1.0] (unreleased): lot 2, engine wrapper and protocol complete
 
 Decisions (Mike, 2026-10-31): the Fooocus UI stays, `cli_caps` answers as `crispz-sdxl`.
